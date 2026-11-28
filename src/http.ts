@@ -1069,24 +1069,13 @@ export interface BillingState {
   // before the click. Absent means not known: an older server, or it couldn't
   // be worked out.
   purchaseRefusals?: Record<"personal" | "business", CheckoutRefusalReason | null>;
-  // Calls that may still run a template in the account's current cycle; null
-  // means no limit. Absent means the plan gates are off, or an older server.
-  templateCallsRemaining?: number | null;
-  // ISO instant when templateCallsRemaining goes back to the plan's full
-  // number. Null when there is no time to give: nothing used yet on the free
-  // plan, no limit, or the plan ends first. Absent means the plan gates are
-  // off, or an older server. Sent rather than worked out by the client: each
-  // account has its own cycle.
-  templateCallsResetAt?: string | null;
-  // False when a new share inside the workspace would be refused. Absent
-  // means allowed.
-  newSharingAllowed?: boolean;
   // Whole recording minutes left in the account's current cycle; null means no
   // limit. Absent means the plan gates are off, or an older server.
   recordingMinutesRemaining?: number | null;
   // ISO instant when recordingMinutesRemaining goes back to the plan's full
   // number. Null when there is no time to give: nothing recorded yet on the
-  // free plan, no limit, or the plan ends first. Absent as above.
+  // free plan, no limit, or the plan ends first. Absent as above. Sent rather
+  // than worked out by the client: each account has its own cycle.
   recordingMinutesResetAt?: string | null;
 }
 

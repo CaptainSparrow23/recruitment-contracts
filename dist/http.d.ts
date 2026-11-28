@@ -570,9 +570,6 @@ export interface BillingState {
     aiActionsRemaining: number | null;
     aiActionsResetAt: string | null;
     purchaseRefusals?: Record<"personal" | "business", CheckoutRefusalReason | null>;
-    templateCallsRemaining?: number | null;
-    templateCallsResetAt?: string | null;
-    newSharingAllowed?: boolean;
     recordingMinutesRemaining?: number | null;
     recordingMinutesResetAt?: string | null;
 }
