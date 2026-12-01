@@ -555,9 +555,16 @@ export interface BillingTierPricing {
     monthly: BillingPriceInfo | null;
     annual: BillingPriceInfo | null;
 }
+export interface BillingOffer {
+    tier: "business";
+    interval: "annual";
+    percentOff: number;
+    endsAt: string;
+}
 export interface BillingPricing {
     personal: BillingTierPricing;
     business: BillingTierPricing;
+    offer?: BillingOffer | null;
 }
 export interface BillingState {
     tier: SubscriptionTier;

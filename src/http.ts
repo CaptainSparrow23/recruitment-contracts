@@ -1026,9 +1026,22 @@ export interface BillingTierPricing {
   annual: BillingPriceInfo | null;
 }
 
+// A time-limited discount on one plan and billing interval, taken off at
+// checkout by itself. Today: the Christmas offer on Business, annual.
+export interface BillingOffer {
+  tier: "business";
+  interval: "annual";
+  // Off the first year's price, e.g. 25.
+  percentOff: number;
+  // The last moment a checkout gets it (ISO).
+  endsAt: string;
+}
+
 export interface BillingPricing {
   personal: BillingTierPricing;
   business: BillingTierPricing;
+  // The running offer, or null. Left out by older servers.
+  offer?: BillingOffer | null;
 }
 
 export interface BillingState {
