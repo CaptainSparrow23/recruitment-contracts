@@ -621,6 +621,13 @@ export interface MeetingSharesResponse {
   recipients: MeetingShareRecipient[];
 }
 
+// GET /sessions/:sessionId/share-lookup?email=: who a typed address is, when a
+// verified account holds it. Both null for an address nobody holds.
+export interface ShareLookupResponse {
+  name: string | null;
+  pictureUrl: string | null;
+}
+
 export interface SharedMeetingSummary {
   sessionId: string;
   title: string;

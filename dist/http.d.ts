@@ -345,6 +345,10 @@ export interface MeetingShareRecipient {
 export interface MeetingSharesResponse {
     recipients: MeetingShareRecipient[];
 }
+export interface ShareLookupResponse {
+    name: string | null;
+    pictureUrl: string | null;
+}
 export interface SharedMeetingSummary {
     sessionId: string;
     title: string;
