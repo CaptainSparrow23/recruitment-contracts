@@ -585,6 +585,7 @@ export interface BillingState {
     purchaseRefusals?: Record<"personal" | "business", CheckoutRefusalReason | null>;
     recordingMinutesRemaining?: number | null;
     recordingMinutesResetAt?: string | null;
+    trialEndsAt?: string;
 }
 /** Why the backend won't start a purchase. */
 export type CheckoutRefusalReason = "workspace_on_business" | "teammate_already_pays" | "personal_is_for_one_person";

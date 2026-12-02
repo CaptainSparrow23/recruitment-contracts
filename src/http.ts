@@ -1102,6 +1102,9 @@ export interface BillingState {
   // free plan, no limit, or the plan ends first. Absent as above. Sent rather
   // than worked out by the client: each account has its own cycle.
   recordingMinutesResetAt?: string | null;
+  // ISO instant the workspace's free Business trial ends. Present only while an
+  // unpaid trial runs; a plan bought during it is Stripe's own and carries none.
+  trialEndsAt?: string;
 }
 
 /** Why the backend won't start a purchase. */
