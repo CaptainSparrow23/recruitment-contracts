@@ -281,6 +281,7 @@ export interface UserProfile {
     firstDocumentDownloadedAt: string | null;
     userContext: string | null;
     userRole: string | null;
+    referralSource?: string | null;
     workspaceId?: string | null;
     defaultWorkspaceId?: string | null;
 }
@@ -295,6 +296,7 @@ export interface UpdateProfilePreferencesRequest {
     hideInCallFromScreenShare?: boolean;
     userContext?: string | null;
     userRole?: string | null;
+    referralSource?: string | null;
 }
 export interface SessionListResponse {
     sessions: SessionSummary[];
@@ -722,6 +724,12 @@ export interface CreateOrganizationResponse {
     organizationId: string;
     organizationName: string;
     invitesFailed?: string[];
+}
+export interface InviteToOrganizationRequest {
+    invite: string[];
+}
+export interface InviteToOrganizationResponse {
+    invitesFailed: string[];
 }
 export interface SearchSnippetHighlight {
     start: number;

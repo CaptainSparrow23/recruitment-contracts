@@ -513,6 +513,10 @@ export interface UserProfile {
   // an older build never fails to parse a role added since it shipped; the server
   // validates against the allow-list on write.
   userRole: string | null;
+  // Where they said they heard about us, asked once in set-up: one or more
+  // REFERRAL_SOURCE_IDS, comma-separated ("google,linkedin"). Null = never
+  // answered. Missing on servers from before the field.
+  referralSource?: string | null;
   // Set by the sign-in sync (POST /me) only. `workspaceId` is the workspace to
   // open: the token's, else the default. The app refreshes its token into it.
   // `defaultWorkspaceId` is the workspace made for the person, recorded once:
@@ -538,6 +542,7 @@ export interface UpdateProfilePreferencesRequest {
   // Send null to clear either one.
   userContext?: string | null;
   userRole?: string | null;
+  referralSource?: string | null;
 }
 
 export interface SessionListResponse {
@@ -1263,6 +1268,18 @@ export interface CreateOrganizationResponse {
   organizationName: string;
   // Addresses whose invitation wasn't sent. The workspace exists either way.
   invitesFailed?: string[];
+}
+
+// POST /org/invitations: invite people into the workspace the caller is in.
+// Any member may, except on a workspace with a Business plan, where each join
+// is a paid seat: there only an admin can (403 "admin_required").
+export interface InviteToOrganizationRequest {
+  invite: string[];
+}
+
+export interface InviteToOrganizationResponse {
+  // Addresses whose invitation wasn't sent.
+  invitesFailed: string[];
 }
 
 export interface SearchSnippetHighlight {
