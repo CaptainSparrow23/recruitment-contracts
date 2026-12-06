@@ -4,8 +4,7 @@
 // the frontend picker derives its options from them. Provider/capability detail
 // deliberately lives on each side (frontend UI metadata, backend modelRegistry),
 // not here — this module is just the id vocabulary + a runtime guard.
-// Retired picker ids stay listed: installed older apps still send them, and the
-// copilot message validator rejects an unknown id outright.
+// Retired picker ids stay listed: installed older apps still send them.
 export const AI_MODEL_IDS = [
   "gpt-6.1-sol",
   "gpt-6-luna",

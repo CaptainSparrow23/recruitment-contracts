@@ -1,6 +1,5 @@
 import type { CalendarEvent } from "./calendar.js";
 import type { TiptapNode } from "./http.js";
-import { type AiModelId } from "./aiModels.js";
 export declare const PROTOCOL_VERSION = "2026-04-01";
 export declare const WEBSOCKET_PATH = "/ws";
 export declare const CLIENT_MESSAGE_TYPES: {
@@ -8,39 +7,25 @@ export declare const CLIENT_MESSAGE_TYPES: {
     readonly TRANSCRIPT_PARTICIPANT_INGEST: "transcript_participant_ingest";
     readonly TRANSCRIPT_INGEST_PARTIAL: "transcript_ingest:partial";
     readonly TRANSCRIPT_INGEST_FINAL: "transcript_ingest:final";
-    readonly COPILOT_PROMPT: "copilot:prompt";
     readonly SESSION_STOP: "session:stop";
     readonly SESSION_PING: "session:ping";
     readonly SESSION_RESUME: "session:resume";
-    readonly SESSION_RETRY_FINALIZATION: "session:retry_finalization";
 };
 export declare const SERVER_MESSAGE_TYPES: {
     readonly SESSION_STARTED: "session:started";
-    readonly TRANSCRIPT_PARTIAL: "transcript:partial";
     readonly TRANSCRIPT_FINAL: "transcript:final";
-    readonly COPILOT_STATUS: "copilot:status";
-    readonly COPILOT_RESULT: "copilot:result";
     readonly QUALIFICATION_STATE: "qualification:state";
-    readonly SESSION_WARNING: "session:warning";
     readonly SESSION_ERROR: "session:error";
     readonly SESSION_ENDED: "session:ended";
     readonly SESSION_ARTIFACT_STATUS: "session:artifact_status";
     readonly SESSION_PONG: "session:pong";
-    readonly COPILOT_DELTA: "copilot:delta";
-    readonly COPILOT_NOTES_EDIT: "copilot:notes_edit";
     readonly MEETING_SHARED: "meeting:shared";
     readonly FOLDER_ADDED: "folder:added";
     readonly TEMPLATE_ADDED: "template:added";
 };
-export declare const AUDIO_STREAM_IDS: {
-    readonly MIC: "mic";
-    readonly SYSTEM_AUDIO: "system_audio";
-};
 export declare const CAPTURE_TRANSPORTS: {
     readonly RECALL_DESKTOP_SDK: "recall_desktop_sdk";
 };
-export type ClientMessageType = (typeof CLIENT_MESSAGE_TYPES)[keyof typeof CLIENT_MESSAGE_TYPES];
-export type ServerMessageType = (typeof SERVER_MESSAGE_TYPES)[keyof typeof SERVER_MESSAGE_TYPES];
 export interface SessionStartMessage {
     type: typeof CLIENT_MESSAGE_TYPES.SESSION_START;
     sessionId: string;
@@ -70,10 +55,6 @@ export interface SessionResumeMessage {
     sessionId: string;
     resumedAt: string;
 }
-export interface SessionRetryFinalizationMessage {
-    type: typeof CLIENT_MESSAGE_TYPES.SESSION_RETRY_FINALIZATION;
-    sessionId: string;
-}
 export interface TranscriptSpeakerMetadata {
     email?: string | null;
     id: string;
@@ -94,7 +75,6 @@ export interface TranscriptProviderMetadata {
     rawPayload?: Record<string, unknown> | null;
 }
 interface TranscriptMessageBase {
-    audioSource?: TranscriptAudioSource;
     eventId: string;
     languageCode?: string | null;
     provider?: TranscriptProviderMetadata | null;
@@ -131,17 +111,7 @@ export interface CopilotPromptImage {
     mediaType: "image/jpeg";
     base64: string;
 }
-export interface CopilotPromptMessage {
-    type: typeof CLIENT_MESSAGE_TYPES.COPILOT_PROMPT;
-    sessionId: string;
-    requestId: string;
-    requestedAt: string;
-    intent: CopilotIntent;
-    question?: string;
-    modelId?: AiModelId;
-    image?: CopilotPromptImage;
-}
-export type ClientMessage = SessionStartMessage | TranscriptParticipantIngestMessage | TranscriptIngestPartialMessage | TranscriptIngestFinalMessage | CopilotPromptMessage | SessionStopMessage | SessionPingMessage | SessionResumeMessage | SessionRetryFinalizationMessage;
+export type ClientMessage = SessionStartMessage | TranscriptParticipantIngestMessage | TranscriptIngestPartialMessage | TranscriptIngestFinalMessage | SessionStopMessage | SessionPingMessage | SessionResumeMessage;
 export interface SessionStartedMessage {
     type: typeof SERVER_MESSAGE_TYPES.SESSION_STARTED;
     sessionId: string;
@@ -153,75 +123,13 @@ export interface TranscriptFinalMessage extends TranscriptMessageBase {
     sessionId: string;
     segmentIndex: number;
 }
-export interface TranscriptPartialMessage extends TranscriptMessageBase {
-    type: typeof SERVER_MESSAGE_TYPES.TRANSCRIPT_PARTIAL;
-    sessionId: string;
-}
 export type TranscriptSource = "input_audio" | "model_response";
-export type TranscriptAudioSource = AudioStreamId | "unknown";
-export type AudioStreamId = (typeof AUDIO_STREAM_IDS)[keyof typeof AUDIO_STREAM_IDS];
-export type CopilotStatus = "started" | "in_progress" | "completed" | "failed";
-export interface CopilotSource {
-    title: string;
-    url: string;
-}
 export type QualificationFieldStatus = "missing" | "partial" | "confirmed" | "not_applicable";
-export interface CopilotStatusMessage {
-    type: typeof SERVER_MESSAGE_TYPES.COPILOT_STATUS;
-    sessionId: string;
-    requestId: string;
-    intent: CopilotIntent;
-    status: CopilotStatus;
-    occurredAt: string;
-    errorCode?: "no_active_session" | "request_in_flight" | "invalid_prompt" | "provider_timeout" | "provider_error" | "invalid_response" | "ai_quota_exceeded";
-    message?: string;
-}
-export interface CopilotAskResultPayload {
-    kind: "ask";
-    answer: string;
-}
-export interface CopilotHelpResultPayload {
-    kind: "help";
-    answer: string;
-}
-export interface CopilotAskResultMessage {
-    type: typeof SERVER_MESSAGE_TYPES.COPILOT_RESULT;
-    sessionId: string;
-    requestId: string;
-    intent: "ask";
-    generatedAt: string;
-    basedOnSegmentIndexes: number[];
-    result: CopilotAskResultPayload;
-}
-export interface CopilotHelpResultMessage {
-    type: typeof SERVER_MESSAGE_TYPES.COPILOT_RESULT;
-    sessionId: string;
-    requestId: string;
-    intent: "help";
-    generatedAt: string;
-    basedOnSegmentIndexes: number[];
-    result: CopilotHelpResultPayload;
-}
-export type CopilotResultMessage = CopilotAskResultMessage | CopilotHelpResultMessage;
-export interface CopilotDeltaMessage {
-    type: typeof SERVER_MESSAGE_TYPES.COPILOT_DELTA;
-    sessionId: string;
-    requestId: string;
-    intent: CopilotIntent;
-    delta: string;
-}
 export interface CopilotNotesEditChange {
     path: number[] | null;
     matchNode: TiptapNode | null;
     replaceWith: TiptapNode[] | null;
     insertAfter: TiptapNode[];
-}
-export interface CopilotNotesEditMessage {
-    type: typeof SERVER_MESSAGE_TYPES.COPILOT_NOTES_EDIT;
-    sessionId: string;
-    requestId: string;
-    occurredAt: string;
-    changes: CopilotNotesEditChange[];
 }
 export interface QualificationFieldEvidence {
     snapshotId: string;
@@ -247,14 +155,6 @@ export interface QualificationStateMessage {
     version: number;
     source: "primary" | "initialize";
     fields: QualificationFieldState[];
-}
-export interface SessionWarningMessage {
-    type: typeof SERVER_MESSAGE_TYPES.SESSION_WARNING;
-    sessionId: string;
-    eventId: string;
-    warningCode: "system_audio_unavailable" | "system_audio_resumed";
-    message: string;
-    occurredAt: string;
 }
 export interface SessionErrorMessage {
     type: typeof SERVER_MESSAGE_TYPES.SESSION_ERROR;
@@ -311,7 +211,7 @@ export interface TemplateAddedMessage {
     organizationId: string | null;
     templateId: string;
 }
-export type ServerMessage = SessionStartedMessage | TranscriptPartialMessage | TranscriptFinalMessage | CopilotStatusMessage | CopilotResultMessage | CopilotDeltaMessage | CopilotNotesEditMessage | QualificationStateMessage | SessionWarningMessage | SessionErrorMessage | SessionEndedMessage | SessionArtifactStatusMessage | SessionPongMessage | MeetingSharedMessage | FolderAddedMessage | TemplateAddedMessage;
+export type ServerMessage = SessionStartedMessage | TranscriptFinalMessage | QualificationStateMessage | SessionErrorMessage | SessionEndedMessage | SessionArtifactStatusMessage | SessionPongMessage | MeetingSharedMessage | FolderAddedMessage | TemplateAddedMessage;
 export declare function isClientMessage(value: unknown): value is ClientMessage;
 export declare function isCalendarEvent(value: unknown): value is CalendarEvent;
 export declare function isCopilotPromptImage(value: unknown): value is CopilotPromptImage;

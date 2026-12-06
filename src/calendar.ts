@@ -26,13 +26,6 @@ export interface CalendarConnectionSummary {
   updatedAt: string | null;
 }
 
-export interface CalendarSummary {
-  id: string;
-  name: string;
-  isPrimary: boolean;
-  selected: boolean;
-}
-
 export interface CalendarAttendeePreview {
   displayName: string | null;
   email: string | null;
@@ -58,8 +51,6 @@ export const MANUAL_EVENT_COLORS = [
   "#b56fbf", // orchid
   "#d67b9c", // rose
 ] as const;
-
-export type ManualEventColor = (typeof MANUAL_EVENT_COLORS)[number];
 
 // The one calendar-event shape, used for the agenda, the session snapshot, and manual
 // events. Provider events (Google/Outlook) are fetched fresh and mapped into this; manual
@@ -90,20 +81,6 @@ export interface CompleteCalendarConnectionRequest {
 
 export interface CompleteCalendarConnectionResponse {
   connection: CalendarConnectionSummary;
-}
-
-export interface CalendarProviderCalendarsResponse {
-  provider: CalendarProvider;
-  calendars: CalendarSummary[];
-}
-
-export interface UpdateCalendarSelectionRequest {
-  calendarIds: string[];
-}
-
-export interface UpdateCalendarSelectionResponse {
-  provider: CalendarProvider;
-  selectedCalendarIds: string[];
 }
 
 export interface DeleteCalendarConnectionResponse {

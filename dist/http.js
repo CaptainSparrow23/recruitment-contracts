@@ -8,7 +8,6 @@ export const CALENDAR_MANUAL_EVENTS_PATH = "/calendar/manual-events";
 // GET /calendar/events?allowPartial=1: a failing provider comes back in
 // `failedProviders` instead of failing the whole request with a 502.
 export const CALENDAR_EVENTS_ALLOW_PARTIAL_PARAM = "allowPartial";
-export const SESSION_ARTIFACTS_BASE_PATH = "/sessions";
 export const SESSIONS_PATH = "/sessions";
 export const RECALL_SDK_UPLOAD_PATH = "/recall/sdk-upload";
 export const RECALL_WEBHOOK_PATH = "/webhooks/recall";
@@ -62,10 +61,8 @@ export const FOLDER_COLOR_MAX_LENGTH = 9;
 // bounds a resized icon and rejects unresized full-size uploads.
 export const FOLDER_ICON_IMAGE_MAX_LENGTH = 200_000;
 // GET /sessions folder filter. Omit the param to get every session; pass a
-// folder uuid to scope to it; pass UNFILED_FOLDER_SENTINEL for sessions with
-// no folder.
+// folder uuid to scope to it.
 export const SESSIONS_FOLDER_QUERY_PARAM = "folderId";
-export const UNFILED_FOLDER_SENTINEL = "unfiled";
 // The most people one PATCH /folders/:folderId/people may add or remove.
 export const FOLDER_PEOPLE_MAX = 200;
 export const SEARCH_PATH = "/search";
@@ -139,7 +136,6 @@ export function chatFileTypeFor(name, mediaType) {
     const media = mediaType?.toLowerCase();
     return Object.values(CHAT_FILE_TYPES).find((type) => type.mediaType === media) ?? null;
 }
-export const ORG_PATH = "/org";
 export const BILLING_PATH = "/billing";
 export const BILLING_PRICING_PATH = "/billing/pricing";
 export const BILLING_CHECKOUT_PATH = "/billing/checkout";
@@ -149,10 +145,6 @@ export const BILLING_DETAILS_PATH = "/billing/details";
 export const STRIPE_WEBHOOK_PATH = "/webhooks/stripe";
 export const WORKOS_WEBHOOK_PATH = "/webhooks/workos";
 export const WORKSPACE_INVITE_MAX = 50;
-// Recent panel page size — kept small so the chat landing stays compact (paged
-// with prev/next arrows, not a growing scrollable list). The client fetches the
-// whole list once and slices it into pages of this size locally.
-export const CHAT_SESSIONS_PAGE_SIZE = 5;
 // Upper bound on how many sessions the list endpoint returns in one response
 // (and its default when no `limit` is given). Caps the "fetch all" payload.
 export const CHAT_SESSIONS_MAX_LIMIT = 500;

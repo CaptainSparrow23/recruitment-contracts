@@ -1,6 +1,5 @@
 import type { CalendarEvent } from "./calendar.js";
 import type { TiptapNode } from "./http.js";
-import { isAiModelId, type AiModelId } from "./aiModels.js";
 
 export const PROTOCOL_VERSION = "2026-04-01";
 export const WEBSOCKET_PATH = "/ws";
@@ -10,48 +9,30 @@ export const CLIENT_MESSAGE_TYPES = {
   TRANSCRIPT_PARTICIPANT_INGEST: "transcript_participant_ingest",
   TRANSCRIPT_INGEST_PARTIAL: "transcript_ingest:partial",
   TRANSCRIPT_INGEST_FINAL: "transcript_ingest:final",
-  COPILOT_PROMPT: "copilot:prompt",
   SESSION_STOP: "session:stop",
   SESSION_PING: "session:ping",
-  SESSION_RESUME: "session:resume",
-  SESSION_RETRY_FINALIZATION: "session:retry_finalization"
+  SESSION_RESUME: "session:resume"
 } as const;
 
 export const SERVER_MESSAGE_TYPES = {
   SESSION_STARTED: "session:started",
-  TRANSCRIPT_PARTIAL: "transcript:partial",
   TRANSCRIPT_FINAL: "transcript:final",
-  COPILOT_STATUS: "copilot:status",
-  COPILOT_RESULT: "copilot:result",
   QUALIFICATION_STATE: "qualification:state",
-  SESSION_WARNING: "session:warning",
   SESSION_ERROR: "session:error",
   SESSION_ENDED: "session:ended",
   SESSION_ARTIFACT_STATUS: "session:artifact_status",
   SESSION_PONG: "session:pong",
-  COPILOT_DELTA: "copilot:delta",
-  COPILOT_NOTES_EDIT: "copilot:notes_edit",
   MEETING_SHARED: "meeting:shared",
   FOLDER_ADDED: "folder:added",
   TEMPLATE_ADDED: "template:added"
 } as const;
 
-export const AUDIO_STREAM_IDS = {
-  MIC: "mic",
-  SYSTEM_AUDIO: "system_audio"
-} as const;
 export const CAPTURE_TRANSPORTS = {
   RECALL_DESKTOP_SDK: "recall_desktop_sdk"
 } as const;
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-export type ClientMessageType =
-  (typeof CLIENT_MESSAGE_TYPES)[keyof typeof CLIENT_MESSAGE_TYPES];
-
-export type ServerMessageType =
-  (typeof SERVER_MESSAGE_TYPES)[keyof typeof SERVER_MESSAGE_TYPES];
 
 export interface SessionStartMessage {
   type: typeof CLIENT_MESSAGE_TYPES.SESSION_START;
@@ -98,11 +79,6 @@ export interface SessionResumeMessage {
   resumedAt: string;
 }
 
-export interface SessionRetryFinalizationMessage {
-  type: typeof CLIENT_MESSAGE_TYPES.SESSION_RETRY_FINALIZATION;
-  sessionId: string;
-}
-
 export interface TranscriptSpeakerMetadata {
   email?: string | null;
   id: string;
@@ -127,7 +103,6 @@ export interface TranscriptProviderMetadata {
 }
 
 interface TranscriptMessageBase {
-  audioSource?: TranscriptAudioSource;
   eventId: string;
   languageCode?: string | null;
   provider?: TranscriptProviderMetadata | null;
@@ -181,31 +156,14 @@ export interface CopilotPromptImage {
   base64: string;
 }
 
-export interface CopilotPromptMessage {
-  type: typeof CLIENT_MESSAGE_TYPES.COPILOT_PROMPT;
-  sessionId: string;
-  requestId: string;
-  requestedAt: string;
-  intent: CopilotIntent;
-  question?: string;
-  // Caller-selected model for this copilot request (from the model picker).
-  // Optional for back-compat — the server validates + falls back to the copilot
-  // default when absent/unknown.
-  modelId?: AiModelId;
-  // Screenshot riding this request.
-  image?: CopilotPromptImage;
-}
-
 export type ClientMessage =
   | SessionStartMessage
   | TranscriptParticipantIngestMessage
   | TranscriptIngestPartialMessage
   | TranscriptIngestFinalMessage
-  | CopilotPromptMessage
   | SessionStopMessage
   | SessionPingMessage
-  | SessionResumeMessage
-  | SessionRetryFinalizationMessage;
+  | SessionResumeMessage;
 
 export interface SessionStartedMessage {
   type: typeof SERVER_MESSAGE_TYPES.SESSION_STARTED;
@@ -220,91 +178,13 @@ export interface TranscriptFinalMessage extends TranscriptMessageBase {
   segmentIndex: number;
 }
 
-export interface TranscriptPartialMessage extends TranscriptMessageBase {
-  type: typeof SERVER_MESSAGE_TYPES.TRANSCRIPT_PARTIAL;
-  sessionId: string;
-}
-
 export type TranscriptSource = "input_audio" | "model_response";
-export type TranscriptAudioSource = AudioStreamId | "unknown";
-export type AudioStreamId = (typeof AUDIO_STREAM_IDS)[keyof typeof AUDIO_STREAM_IDS];
 
-export type CopilotStatus = "started" | "in_progress" | "completed" | "failed";
-export interface CopilotSource {
-  title: string;
-  url: string;
-}
 export type QualificationFieldStatus =
   | "missing"
   | "partial"
   | "confirmed"
   | "not_applicable";
-
-export interface CopilotStatusMessage {
-  type: typeof SERVER_MESSAGE_TYPES.COPILOT_STATUS;
-  sessionId: string;
-  requestId: string;
-  intent: CopilotIntent;
-  status: CopilotStatus;
-  occurredAt: string;
-  errorCode?:
-    | "no_active_session"
-    | "request_in_flight"
-    | "invalid_prompt"
-    | "provider_timeout"
-    | "provider_error"
-    | "invalid_response"
-    // Starter tier exhausted its daily AI action allowance. Sent as a "failed"
-    // status rather than a SESSION_ERROR frame so the client clears the pending
-    // assistant bubble — SESSION_ERROR is filtered on sessionId and would leave
-    // the bubble in flight, blocking every subsequent ask.
-    | "ai_quota_exceeded";
-  message?: string;
-}
-
-export interface CopilotAskResultPayload {
-  kind: "ask";
-  answer: string;
-}
-
-// The in-call Quick Help button — a one-tap "read the room and help me right
-// now" with no typed question. Markdown answer, like ask.
-export interface CopilotHelpResultPayload {
-  kind: "help";
-  answer: string;
-}
-
-export interface CopilotAskResultMessage {
-  type: typeof SERVER_MESSAGE_TYPES.COPILOT_RESULT;
-  sessionId: string;
-  requestId: string;
-  intent: "ask";
-  generatedAt: string;
-  basedOnSegmentIndexes: number[];
-  result: CopilotAskResultPayload;
-}
-
-export interface CopilotHelpResultMessage {
-  type: typeof SERVER_MESSAGE_TYPES.COPILOT_RESULT;
-  sessionId: string;
-  requestId: string;
-  intent: "help";
-  generatedAt: string;
-  basedOnSegmentIndexes: number[];
-  result: CopilotHelpResultPayload;
-}
-
-export type CopilotResultMessage =
-  | CopilotAskResultMessage
-  | CopilotHelpResultMessage;
-
-export interface CopilotDeltaMessage {
-  type: typeof SERVER_MESSAGE_TYPES.COPILOT_DELTA;
-  sessionId: string;
-  requestId: string;
-  intent: CopilotIntent;
-  delta: string;
-}
 
 // One resolved notes edit for the in-call notepad, produced by the copilot's
 // edit_notes tool during an `ask`. Mirrors the backend's folded NoteBlockChange:
@@ -322,14 +202,6 @@ export interface CopilotNotesEditChange {
   replaceWith: TiptapNode[] | null;
   // Nodes inserted after the block (or at the doc end for append), in op order.
   insertAfter: TiptapNode[];
-}
-
-export interface CopilotNotesEditMessage {
-  type: typeof SERVER_MESSAGE_TYPES.COPILOT_NOTES_EDIT;
-  sessionId: string;
-  requestId: string;
-  occurredAt: string;
-  changes: CopilotNotesEditChange[];
 }
 
 export interface QualificationFieldEvidence {
@@ -364,15 +236,6 @@ export interface QualificationStateMessage {
   version: number;
   source: "primary" | "initialize";
   fields: QualificationFieldState[];
-}
-
-export interface SessionWarningMessage {
-  type: typeof SERVER_MESSAGE_TYPES.SESSION_WARNING;
-  sessionId: string;
-  eventId: string;
-  warningCode: "system_audio_unavailable" | "system_audio_resumed";
-  message: string;
-  occurredAt: string;
 }
 
 export interface SessionErrorMessage {
@@ -461,14 +324,8 @@ export interface TemplateAddedMessage {
 
 export type ServerMessage =
   | SessionStartedMessage
-  | TranscriptPartialMessage
   | TranscriptFinalMessage
-  | CopilotStatusMessage
-  | CopilotResultMessage
-  | CopilotDeltaMessage
-  | CopilotNotesEditMessage
   | QualificationStateMessage
-  | SessionWarningMessage
   | SessionErrorMessage
   | SessionEndedMessage
   | SessionArtifactStatusMessage
@@ -490,16 +347,12 @@ export function isClientMessage(value: unknown): value is ClientMessage {
     case CLIENT_MESSAGE_TYPES.TRANSCRIPT_INGEST_PARTIAL:
     case CLIENT_MESSAGE_TYPES.TRANSCRIPT_INGEST_FINAL:
       return isTranscriptIngestMessage(value);
-    case CLIENT_MESSAGE_TYPES.COPILOT_PROMPT:
-      return isCopilotPromptMessage(value);
     case CLIENT_MESSAGE_TYPES.SESSION_STOP:
       return isTimestampedSessionMessage(value, "endedAt");
     case CLIENT_MESSAGE_TYPES.SESSION_PING:
       return isSessionPingMessage(value);
     case CLIENT_MESSAGE_TYPES.SESSION_RESUME:
       return isTimestampedSessionMessage(value, "resumedAt");
-    case CLIENT_MESSAGE_TYPES.SESSION_RETRY_FINALIZATION:
-      return typeof value.sessionId === "string";
     default:
       return false;
   }
@@ -596,45 +449,7 @@ function isCalendarEventSource(value: unknown): boolean {
   return value === "google" || value === "microsoft" || value === "manual";
 }
 
-function isCopilotPromptMessage(
-  value: unknown
-): value is CopilotPromptMessage {
-  if (!isRecord(value)) {
-    return false;
-  }
-
-  if (
-    !isUuidString(value.sessionId) ||
-    !isUuidString(value.requestId) ||
-    typeof value.requestedAt !== "string" ||
-    value.requestedAt.trim().length === 0 ||
-    !isCopilotIntent(value.intent)
-  ) {
-    return false;
-  }
-
-  if (typeof value.modelId !== "undefined" && !isAiModelId(value.modelId)) {
-    return false;
-  }
-
-  if (typeof value.image !== "undefined" && !isCopilotPromptImage(value.image)) {
-    return false;
-  }
-
-  if (value.intent === "ask") {
-    return (
-      typeof value.question === "string" && value.question.trim().length > 0
-    );
-  }
-
-  if (typeof value.question === "undefined") {
-    return true;
-  }
-
-  return typeof value.question === "string";
-}
-
-// Exported: POST /chat validates ChatRequest.image with it too.
+// Exported: POST /chat validates ChatRequest.image with it.
 export function isCopilotPromptImage(value: unknown): value is CopilotPromptImage {
   return (
     isRecord(value) &&
@@ -755,16 +570,6 @@ function isOptionalTranscriptLanguageCode(
   );
 }
 
-function isOptionalProviderTranscriptId(
-  value: unknown
-): value is string | null | undefined {
-  return (
-    typeof value === "undefined" ||
-    value === null ||
-    (typeof value === "string" && value.trim().length > 0)
-  );
-}
-
 function isOptionalTranscriptProviderMetadata(
   value: unknown
 ): value is TranscriptProviderMetadata | null | undefined {
@@ -802,10 +607,6 @@ function isOptionalTimelineNs(value: unknown): boolean {
     typeof value === "undefined" ||
     (typeof value === "string" && /^\d+$/.test(value))
   );
-}
-
-function isCopilotIntent(value: unknown): value is CopilotIntent {
-  return value === "ask" || value === "help";
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

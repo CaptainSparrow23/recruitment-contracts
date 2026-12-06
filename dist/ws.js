@@ -1,4 +1,3 @@
-import { isAiModelId } from "./aiModels.js";
 export const PROTOCOL_VERSION = "2026-04-01";
 export const WEBSOCKET_PATH = "/ws";
 export const CLIENT_MESSAGE_TYPES = {
@@ -6,33 +5,21 @@ export const CLIENT_MESSAGE_TYPES = {
     TRANSCRIPT_PARTICIPANT_INGEST: "transcript_participant_ingest",
     TRANSCRIPT_INGEST_PARTIAL: "transcript_ingest:partial",
     TRANSCRIPT_INGEST_FINAL: "transcript_ingest:final",
-    COPILOT_PROMPT: "copilot:prompt",
     SESSION_STOP: "session:stop",
     SESSION_PING: "session:ping",
-    SESSION_RESUME: "session:resume",
-    SESSION_RETRY_FINALIZATION: "session:retry_finalization"
+    SESSION_RESUME: "session:resume"
 };
 export const SERVER_MESSAGE_TYPES = {
     SESSION_STARTED: "session:started",
-    TRANSCRIPT_PARTIAL: "transcript:partial",
     TRANSCRIPT_FINAL: "transcript:final",
-    COPILOT_STATUS: "copilot:status",
-    COPILOT_RESULT: "copilot:result",
     QUALIFICATION_STATE: "qualification:state",
-    SESSION_WARNING: "session:warning",
     SESSION_ERROR: "session:error",
     SESSION_ENDED: "session:ended",
     SESSION_ARTIFACT_STATUS: "session:artifact_status",
     SESSION_PONG: "session:pong",
-    COPILOT_DELTA: "copilot:delta",
-    COPILOT_NOTES_EDIT: "copilot:notes_edit",
     MEETING_SHARED: "meeting:shared",
     FOLDER_ADDED: "folder:added",
     TEMPLATE_ADDED: "template:added"
-};
-export const AUDIO_STREAM_IDS = {
-    MIC: "mic",
-    SYSTEM_AUDIO: "system_audio"
 };
 export const CAPTURE_TRANSPORTS = {
     RECALL_DESKTOP_SDK: "recall_desktop_sdk"
@@ -56,16 +43,12 @@ export function isClientMessage(value) {
         case CLIENT_MESSAGE_TYPES.TRANSCRIPT_INGEST_PARTIAL:
         case CLIENT_MESSAGE_TYPES.TRANSCRIPT_INGEST_FINAL:
             return isTranscriptIngestMessage(value);
-        case CLIENT_MESSAGE_TYPES.COPILOT_PROMPT:
-            return isCopilotPromptMessage(value);
         case CLIENT_MESSAGE_TYPES.SESSION_STOP:
             return isTimestampedSessionMessage(value, "endedAt");
         case CLIENT_MESSAGE_TYPES.SESSION_PING:
             return isSessionPingMessage(value);
         case CLIENT_MESSAGE_TYPES.SESSION_RESUME:
             return isTimestampedSessionMessage(value, "resumedAt");
-        case CLIENT_MESSAGE_TYPES.SESSION_RETRY_FINALIZATION:
-            return typeof value.sessionId === "string";
         default:
             return false;
     }
@@ -134,32 +117,7 @@ function isCalendarAttendeePreview(value) {
 function isCalendarEventSource(value) {
     return value === "google" || value === "microsoft" || value === "manual";
 }
-function isCopilotPromptMessage(value) {
-    if (!isRecord(value)) {
-        return false;
-    }
-    if (!isUuidString(value.sessionId) ||
-        !isUuidString(value.requestId) ||
-        typeof value.requestedAt !== "string" ||
-        value.requestedAt.trim().length === 0 ||
-        !isCopilotIntent(value.intent)) {
-        return false;
-    }
-    if (typeof value.modelId !== "undefined" && !isAiModelId(value.modelId)) {
-        return false;
-    }
-    if (typeof value.image !== "undefined" && !isCopilotPromptImage(value.image)) {
-        return false;
-    }
-    if (value.intent === "ask") {
-        return (typeof value.question === "string" && value.question.trim().length > 0);
-    }
-    if (typeof value.question === "undefined") {
-        return true;
-    }
-    return typeof value.question === "string";
-}
-// Exported: POST /chat validates ChatRequest.image with it too.
+// Exported: POST /chat validates ChatRequest.image with it.
 export function isCopilotPromptImage(value) {
     return (isRecord(value) &&
         value.mediaType === "image/jpeg" &&
@@ -244,11 +202,6 @@ function isOptionalTranscriptLanguageCode(value) {
         value === null ||
         (typeof value === "string" && value.trim().length > 0));
 }
-function isOptionalProviderTranscriptId(value) {
-    return (typeof value === "undefined" ||
-        value === null ||
-        (typeof value === "string" && value.trim().length > 0));
-}
 function isOptionalTranscriptProviderMetadata(value) {
     return (typeof value === "undefined" ||
         value === null ||
@@ -271,9 +224,6 @@ function isOptionalFiniteNumber(value) {
 function isOptionalTimelineNs(value) {
     return (typeof value === "undefined" ||
         (typeof value === "string" && /^\d+$/.test(value)));
-}
-function isCopilotIntent(value) {
-    return value === "ask" || value === "help";
 }
 function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);

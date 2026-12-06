@@ -29,7 +29,6 @@ export const CALENDAR_MANUAL_EVENTS_PATH = "/calendar/manual-events";
 // GET /calendar/events?allowPartial=1: a failing provider comes back in
 // `failedProviders` instead of failing the whole request with a 502.
 export const CALENDAR_EVENTS_ALLOW_PARTIAL_PARAM = "allowPartial";
-export const SESSION_ARTIFACTS_BASE_PATH = "/sessions";
 export const SESSIONS_PATH = "/sessions";
 export const RECALL_SDK_UPLOAD_PATH = "/recall/sdk-upload";
 export const RECALL_WEBHOOK_PATH = "/webhooks/recall";
@@ -148,11 +147,6 @@ export interface SessionSummary {
   hasLiveFillJob?: boolean;
   // Real attendee roster (recruiter included). Optional: old/phone sessions omit it.
   participants?: SessionParticipant[];
-  // For the two seeded intro meetings only: which Sorinai mark the row/drag-ghost
-  // avatar shows instead of a title initial ("welcome" → dark tile, "founder" →
-  // light tile). Derived from the seed title server-side; absent for real meetings
-  // (and for a renamed intro meeting, which falls back to the initial).
-  introAvatar?: "founder" | "welcome";
   // "viewer" = a teammate's meeting listed in a shared folder: read-only. Absent
   // means "owner". Same shapes as on SessionDetail.
   access?: "owner" | "viewer";
@@ -231,14 +225,6 @@ export interface SessionDetail {
   // render; the stored transcript keeps its original labels. Optional: older
   // backends omit it.
   speakerNames?: Record<string, string>;
-  // The seeded one-time intro/"Welcome to sorinai" meeting. The detail view hides
-  // the My-notes/Enhanced sub-tab pill and locks to Enhanced for it (only the
-  // Enhanced doc has content). Absent/false for real sessions.
-  isIntro?: boolean;
-  // For the two seeded intro meetings only: which note it is ("welcome" |
-  // "founder"), so opening one can be attributed in analytics. Derived from the
-  // seed title server-side; absent for real meetings and renamed intro notes.
-  introAvatar?: "founder" | "welcome";
   // "viewer" = a teammate shared this meeting with the caller: read-only. Absent
   // (older backends) means "owner".
   access?: "owner" | "viewer";
@@ -416,28 +402,6 @@ export type SwitchSessionTemplateResponse =
 // (preserving manual edits) — no transcript re-extraction. Always async.
 export interface RefillTemplateDocumentResponse {
   job: SessionTemplateFillJobDetail;
-}
-
-// Request: the frontend sends exactly one node per dirty block.
-export interface TidySessionNotesBlock {
-  path: number[];
-  node: TiptapNode;
-}
-
-// Response: a single dirty block can tidy to 0..N nodes. A paragraph authored
-// with Shift+Enter soft breaks that contains a blank line round-trips through
-// markdown to multiple paragraphs, so the tidied form is an array of nodes.
-export interface TidiedNotesBlock {
-  path: number[];
-  nodes: TiptapNode[];
-}
-
-export interface TidySessionNotesRequest {
-  dirtyBlocks: TidySessionNotesBlock[];
-}
-
-export interface TidySessionNotesResponse {
-  tidiedBlocks: TidiedNotesBlock[];
 }
 
 // POST /sessions/:sessionId/notes/enhance — user-triggered whole-doc enhance.
@@ -724,10 +688,8 @@ export const FOLDER_COLOR_MAX_LENGTH = 9;
 export const FOLDER_ICON_IMAGE_MAX_LENGTH = 200_000;
 
 // GET /sessions folder filter. Omit the param to get every session; pass a
-// folder uuid to scope to it; pass UNFILED_FOLDER_SENTINEL for sessions with
-// no folder.
+// folder uuid to scope to it.
 export const SESSIONS_FOLDER_QUERY_PARAM = "folderId";
-export const UNFILED_FOLDER_SENTINEL = "unfiled";
 
 export interface Folder {
   id: string;
@@ -832,15 +794,6 @@ export interface DeleteFolderResponse {
 // its index. Returns the re-sorted folders (a FolderListResponse).
 export interface ReorderFoldersRequest {
   orderedIds: string[];
-}
-
-// Move a session into a folder, or unfile it (folderId: null).
-export interface UpdateSessionFolderRequest {
-  folderId: string | null;
-}
-
-export interface UpdateSessionFolderResponse {
-  folderId: string | null;
 }
 
 export interface SessionTemplateFillJobResponse {
@@ -994,8 +947,6 @@ export function chatFileTypeFor(
   const media = mediaType?.toLowerCase();
   return Object.values(CHAT_FILE_TYPES).find((type) => type.mediaType === media) ?? null;
 }
-
-export const ORG_PATH = "/org";
 
 export const BILLING_PATH = "/billing";
 export const BILLING_PRICING_PATH = "/billing/pricing";
@@ -1220,31 +1171,6 @@ export interface BillingDetails {
   overduePayment?: BillingOverduePayment;
 }
 
-export interface CreateCheckoutSessionRequest {
-  tier: "personal" | "business";
-  interval: BillingInterval;
-  successUrl: string;
-  cancelUrl: string;
-}
-
-export interface CreateCheckoutSessionResponse {
-  checkoutUrl: string;
-  /** Server-stamped checkout-start instant. The client polls for a
-   *  checkout-result row created after this, so a server-sourced value keeps the
-   *  poll immune to client clock skew. */
-  startedAt: string;
-}
-
-export interface CreatePortalSessionRequest {
-  returnUrl?: string;
-  /** Optional deep-link so the portal opens straight on a specific flow. */
-  flow?: BillingPortalFlow;
-}
-
-export interface CreatePortalSessionResponse {
-  portalUrl: string;
-}
-
 export type CheckoutResultStatus = "succeeded" | "failed" | "expired";
 
 export interface CheckoutResult {
@@ -1441,7 +1367,7 @@ export type ChatStreamEvent =
       // user's own notes.
       target?: "original" | "enhanced";
       // Live anchor only: the same edit as block changes for the in-call editor
-      // to apply by signature match (copilot:notes_edit semantics; the server
+      // to apply by signature match (CopilotNotesEditChange semantics; the server
       // persists nothing for a live edit). When present a live notepad applies
       // these and must NOT adopt `doc` whole.
       changes?: CopilotNotesEditChange[];
@@ -1498,11 +1424,6 @@ export interface PersistedChatMessage {
   files?: ChatFile[];
   createdAt: string;
 }
-
-// Recent panel page size — kept small so the chat landing stays compact (paged
-// with prev/next arrows, not a growing scrollable list). The client fetches the
-// whole list once and slices it into pages of this size locally.
-export const CHAT_SESSIONS_PAGE_SIZE = 5;
 
 // Upper bound on how many sessions the list endpoint returns in one response
 // (and its default when no `limit` is given). Caps the "fetch all" payload.

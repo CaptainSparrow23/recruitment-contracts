@@ -11,7 +11,6 @@ export declare const ME_ONBOARDING_COMPLETE_PATH = "/me/onboarding/complete";
 export declare const CALENDAR_PATH = "/calendar";
 export declare const CALENDAR_MANUAL_EVENTS_PATH = "/calendar/manual-events";
 export declare const CALENDAR_EVENTS_ALLOW_PARTIAL_PARAM = "allowPartial";
-export declare const SESSION_ARTIFACTS_BASE_PATH = "/sessions";
 export declare const SESSIONS_PATH = "/sessions";
 export declare const RECALL_SDK_UPLOAD_PATH = "/recall/sdk-upload";
 export declare const RECALL_WEBHOOK_PATH = "/webhooks/recall";
@@ -76,7 +75,6 @@ export interface SessionSummary {
     finalizationErrorMessage?: string | null;
     hasLiveFillJob?: boolean;
     participants?: SessionParticipant[];
-    introAvatar?: "founder" | "welcome";
     access?: "owner" | "viewer";
     owner?: {
         name: string | null;
@@ -115,8 +113,6 @@ export interface SessionDetail {
     isManualAudio: boolean;
     participants?: SessionParticipant[];
     speakerNames?: Record<string, string>;
-    isIntro?: boolean;
-    introAvatar?: "founder" | "welcome";
     access?: "owner" | "viewer";
     owner?: {
         name: string | null;
@@ -218,20 +214,6 @@ export type SwitchSessionTemplateResponse = {
 };
 export interface RefillTemplateDocumentResponse {
     job: SessionTemplateFillJobDetail;
-}
-export interface TidySessionNotesBlock {
-    path: number[];
-    node: TiptapNode;
-}
-export interface TidiedNotesBlock {
-    path: number[];
-    nodes: TiptapNode[];
-}
-export interface TidySessionNotesRequest {
-    dirtyBlocks: TidySessionNotesBlock[];
-}
-export interface TidySessionNotesResponse {
-    tidiedBlocks: TidiedNotesBlock[];
 }
 export interface EnhanceSessionNotesResponse {
     userNotesTidied: TiptapDoc | null;
@@ -419,7 +401,6 @@ export declare const FOLDER_ICON_MAX_LENGTH = 24;
 export declare const FOLDER_COLOR_MAX_LENGTH = 9;
 export declare const FOLDER_ICON_IMAGE_MAX_LENGTH = 200000;
 export declare const SESSIONS_FOLDER_QUERY_PARAM = "folderId";
-export declare const UNFILED_FOLDER_SENTINEL = "unfiled";
 export interface Folder {
     id: string;
     name: string;
@@ -473,12 +454,6 @@ export interface DeleteFolderResponse {
 }
 export interface ReorderFoldersRequest {
     orderedIds: string[];
-}
-export interface UpdateSessionFolderRequest {
-    folderId: string | null;
-}
-export interface UpdateSessionFolderResponse {
-    folderId: string | null;
 }
 export interface SessionTemplateFillJobResponse {
     job: SessionTemplateFillJobDetail;
@@ -536,7 +511,6 @@ export declare function chatFileTypeFor(name: string, mediaType?: string): {
     kind: ChatFileKind;
     mediaType: string;
 } | null;
-export declare const ORG_PATH = "/org";
 export declare const BILLING_PATH = "/billing";
 export declare const BILLING_PRICING_PATH = "/billing/pricing";
 export declare const BILLING_CHECKOUT_PATH = "/billing/checkout";
@@ -685,27 +659,6 @@ export interface BillingDetails {
     /** Sent in place of `nextCharge` while Stripe is retrying a failed payment. */
     overduePayment?: BillingOverduePayment;
 }
-export interface CreateCheckoutSessionRequest {
-    tier: "personal" | "business";
-    interval: BillingInterval;
-    successUrl: string;
-    cancelUrl: string;
-}
-export interface CreateCheckoutSessionResponse {
-    checkoutUrl: string;
-    /** Server-stamped checkout-start instant. The client polls for a
-     *  checkout-result row created after this, so a server-sourced value keeps the
-     *  poll immune to client clock skew. */
-    startedAt: string;
-}
-export interface CreatePortalSessionRequest {
-    returnUrl?: string;
-    /** Optional deep-link so the portal opens straight on a specific flow. */
-    flow?: BillingPortalFlow;
-}
-export interface CreatePortalSessionResponse {
-    portalUrl: string;
-}
 export type CheckoutResultStatus = "succeeded" | "failed" | "expired";
 export interface CheckoutResult {
     status: CheckoutResultStatus;
@@ -844,7 +797,6 @@ export interface PersistedChatMessage {
     files?: ChatFile[];
     createdAt: string;
 }
-export declare const CHAT_SESSIONS_PAGE_SIZE = 5;
 export declare const CHAT_SESSIONS_MAX_LIMIT = 500;
 export interface ChatSessionListResponse {
     chats: ChatSessionSummary[];
