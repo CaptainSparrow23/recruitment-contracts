@@ -148,6 +148,8 @@ export const WORKSPACE_INVITE_MAX = 50;
 // Upper bound on how many sessions the list endpoint returns in one response
 // (and its default when no `limit` is given). Caps the "fetch all" payload.
 export const CHAT_SESSIONS_MAX_LIMIT = 500;
+// Longest name-box entry FindPersonRequest.name accepts.
+export const PEOPLE_FIND_NAME_MAX_LENGTH = 120;
 // ─── Issue reports ───────────────────────────────────────────────────────────
 // In-app "Report an issue" surface (Microsoft Store policy 11.16: users must be
 // able to report inappropriate AI content to the developer). Reports are emailed

@@ -79,6 +79,11 @@ export interface SessionSummary {
     owner?: {
         name: string | null;
     };
+    face?: MeetingFace | null;
+}
+export interface MeetingFace {
+    name: string;
+    photoUrl: string | null;
 }
 export interface SessionDetail {
     id: string;
@@ -117,6 +122,11 @@ export interface SessionDetail {
     owner?: {
         name: string | null;
     };
+    savedPeople?: SavedPerson[];
+    peopleAnswer?: {
+        chatSessionId: string;
+        messageId: string;
+    } | null;
 }
 export declare const USER_MEETING_TITLE_MAX_LENGTH = 200;
 export interface RenameSessionRequest {
@@ -722,6 +732,7 @@ export interface ChatRequest {
     quickHelp?: boolean;
     image?: CopilotPromptImage;
     fileIds?: string[];
+    peopleLookup?: boolean;
 }
 export type ChatSource = {
     kind: "session";
@@ -773,6 +784,10 @@ export type ChatStreamEvent = {
     type: "template_created";
     templateId: string;
     name: string;
+} | {
+    type: "people";
+    messageId: string;
+    answer: PeopleAnswer;
 };
 export interface ChatSessionSummary {
     id: string;
@@ -790,6 +805,7 @@ export interface PersistedChatMessage {
         title: string;
     };
     files?: ChatFile[];
+    people?: PeopleAnswer;
     createdAt: string;
 }
 export declare const CHAT_SESSIONS_MAX_LIMIT = 500;
@@ -809,6 +825,76 @@ export interface RenameChatSessionRequest {
 export interface RenameChatSessionResponse {
     title: string;
 }
+export interface PeopleProfile {
+    name: string;
+    title: string | null;
+    company: string | null;
+    location: string | null;
+    linkedinUrl: string;
+    photoUrl: string | null;
+    why: string | null;
+}
+export type PeopleResult = "match" | "choose" | "needs_name" | "not_found";
+export type PeopleCardView = "suggest" | "others" | "name_box";
+export interface PeopleAnswerPerson {
+    id: string;
+    label: string;
+    role: string | null;
+    result: PeopleResult;
+    profiles: PeopleProfile[];
+    others: PeopleProfile[];
+    heard: string | null;
+    view: PeopleCardView;
+    typedName: string | null;
+    saved: {
+        savedPersonId: string;
+        linkedinUrl: string;
+    } | null;
+}
+export interface PeopleAnswer {
+    sessionId: string;
+    people: PeopleAnswerPerson[];
+}
+export type SavedPersonSource = "confirmed" | "email";
+export interface SavedPerson {
+    id: string;
+    name: string;
+    title: string | null;
+    company: string | null;
+    location: string | null;
+    linkedinUrl: string;
+    photoUrl: string | null;
+    callLabel: string | null;
+    source: SavedPersonSource;
+    createdAt: string;
+}
+export interface SavePersonRequest {
+    messageId: string;
+    personId: string;
+    linkedinUrl: string;
+}
+export interface SavePersonResponse {
+    person: SavedPerson;
+    card: PeopleAnswerPerson;
+}
+export interface RemoveSavedPersonResponse {
+    removed: boolean;
+    card: PeopleAnswerPerson | null;
+}
+export interface SetPeopleCardViewRequest {
+    messageId: string;
+    personId: string;
+    view: PeopleCardView;
+}
+export interface FindPersonRequest {
+    messageId: string;
+    personId: string;
+    name: string;
+}
+export interface PeopleCardResponse {
+    card: PeopleAnswerPerson;
+}
+export declare const PEOPLE_FIND_NAME_MAX_LENGTH = 120;
 export declare const ISSUE_REPORTS_PATH = "/issue-reports";
 export declare const ISSUE_REPORT_DETAILS_MAX_LENGTH = 4000;
 export declare const ISSUE_REPORT_MESSAGE_MAX_LENGTH = 20000;

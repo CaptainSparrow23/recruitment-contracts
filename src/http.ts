@@ -151,6 +151,15 @@ export interface SessionSummary {
   // means "owner". Same shapes as on SessionDetail.
   access?: "owner" | "viewer";
   owner?: { name: string | null };
+  // The meeting's face on Home and the meeting cards: the first person saved to
+  // it, preferring someone from outside the user's company. Null when nobody is
+  // saved; absent on older backends.
+  face?: MeetingFace | null;
+}
+
+export interface MeetingFace {
+  name: string;
+  photoUrl: string | null;
 }
 
 export interface SessionDetail {
@@ -230,6 +239,14 @@ export interface SessionDetail {
   access?: "owner" | "viewer";
   // Who owns the meeting. Sent to viewers only.
   owner?: { name: string | null };
+  // People saved to this meeting (from "Who did I speak to", or matched by their
+  // invite email after the call), oldest first. Viewers see them too. Absent on
+  // older backends.
+  savedPeople?: SavedPerson[];
+  // Where the caller's "Who did I speak to" answer for this meeting lives, so a
+  // second press opens it instead of running again. Null when there is none;
+  // never sent to viewers.
+  peopleAnswer?: { chatSessionId: string; messageId: string } | null;
 }
 
 export const USER_MEETING_TITLE_MAX_LENGTH = 200;
@@ -1284,6 +1301,12 @@ export interface ChatRequest {
   // Files added to this turn, by the ids CHAT_FILES_PATH returned (at most
   // CHAT_FILES_PER_MESSAGE). With files, `message` may be empty.
   fileIds?: string[];
+  // "Who did I speak to": the server looks up the people on the anchored meeting
+  // instead of running a normal turn, and answers with a "people" event. The
+  // client sends the button's words as `message` and `displayText`, so an older
+  // backend answers them as a plain question. Honoured only on a finished
+  // meeting the caller owns.
+  peopleLookup?: boolean;
 }
 
 // A cited source attached to a persisted assistant turn. Mirrors the live
@@ -1379,7 +1402,10 @@ export type ChatStreamEvent =
   | { type: "answer_reset" }
   // The agent used create_template and the template is saved: the panel offers
   // to open it. Not terminal.
-  | { type: "template_created"; templateId: string; name: string };
+  | { type: "template_created"; templateId: string; name: string }
+  // The "Who did I speak to" answer of a peopleLookup turn, sent once before
+  // "done". `messageId` is the stored assistant turn the card routes name.
+  | { type: "people"; messageId: string; answer: PeopleAnswer };
 
 // ─── Chat session history ───
 // One persisted conversation. Drives the "Recent" list.
@@ -1407,6 +1433,9 @@ export interface PersistedChatMessage {
   anchor?: { sessionId: string; title: string };
   // The files the user added to this turn.
   files?: ChatFile[];
+  // The "Who did I speak to" answer this assistant turn carries; clients show it
+  // as cards in place of `content`.
+  people?: PeopleAnswer;
   createdAt: string;
 }
 
@@ -1437,6 +1466,119 @@ export interface RenameChatSessionRequest {
 export interface RenameChatSessionResponse {
   title: string;
 }
+
+// ─── Who did I speak to ──────────────────────────────────────────────────────
+// The people on a meeting: found by the "Who did I speak to" button (an answer
+// shown in the chat as cards, each confirmed with one click), or matched by
+// their invite email after the call. Saved people belong to the meeting.
+
+// One public professional profile the search found.
+export interface PeopleProfile {
+  name: string;
+  title: string | null;
+  company: string | null;
+  location: string | null;
+  linkedinUrl: string;
+  photoUrl: string | null;
+  // One short line on what from the call agrees with this profile.
+  why: string | null;
+}
+
+// match = one profile fits; choose = several with that name and the call
+// doesn't say which; needs_name = no name was said; not_found = nobody fits.
+export type PeopleResult = "match" | "choose" | "needs_name" | "not_found";
+
+// Which part of a person's card shows: the answer itself ("suggest"), the other
+// people with that name after "Not them" ("others"), or the name box.
+export type PeopleCardView = "suggest" | "others" | "name_box";
+
+export interface PeopleAnswerPerson {
+  // Stable within its answer; the card routes name it.
+  id: string;
+  // Who they were on the call: their participant name, or a role when no name
+  // was given.
+  label: string;
+  // A short role from the call ("HR at the client"): the card's title when no
+  // name was said.
+  role: string | null;
+  result: PeopleResult;
+  // match: one profile. choose: up to three, closest to the call first.
+  profiles: PeopleProfile[];
+  // The other people with the matched name, closest first, for "Not them".
+  others: PeopleProfile[];
+  // needs_name / not_found: what was heard about them, in a few words.
+  heard: string | null;
+  view: PeopleCardView;
+  // What the user last typed in the name box; set once they press Find.
+  typedName: string | null;
+  saved: { savedPersonId: string; linkedinUrl: string } | null;
+}
+
+export interface PeopleAnswer {
+  // The meeting the answer is about.
+  sessionId: string;
+  people: PeopleAnswerPerson[];
+}
+
+export type SavedPersonSource = "confirmed" | "email";
+
+export interface SavedPerson {
+  id: string;
+  name: string;
+  title: string | null;
+  company: string | null;
+  location: string | null;
+  linkedinUrl: string;
+  photoUrl: string | null;
+  // The participant name (or role) this person stands in for in the people
+  // list. Null when it matched no name on the call.
+  callLabel: string | null;
+  source: SavedPersonSource;
+  createdAt: string;
+}
+
+// POST /sessions/:sessionId/people: save one profile from an answer card
+// ("That's them", or a pick).
+export interface SavePersonRequest {
+  messageId: string;
+  personId: string;
+  linkedinUrl: string;
+}
+
+export interface SavePersonResponse {
+  person: SavedPerson;
+  card: PeopleAnswerPerson;
+}
+
+// DELETE /sessions/:sessionId/people/:savedPersonId: Undo on a card, or Remove
+// in the people list. `card` is the answer card it came from, back as it was
+// before saving; null for someone matched by email.
+export interface RemoveSavedPersonResponse {
+  removed: boolean;
+  card: PeopleAnswerPerson | null;
+}
+
+// POST /sessions/:sessionId/people/card: "Not them" / "None of these".
+export interface SetPeopleCardViewRequest {
+  messageId: string;
+  personId: string;
+  view: PeopleCardView;
+}
+
+// POST /sessions/:sessionId/people/find: the name box. Looks up that one person
+// by the name the user typed (plus where they work, if they added it).
+export interface FindPersonRequest {
+  messageId: string;
+  personId: string;
+  name: string;
+}
+
+export interface PeopleCardResponse {
+  card: PeopleAnswerPerson;
+}
+
+// Longest name-box entry FindPersonRequest.name accepts.
+export const PEOPLE_FIND_NAME_MAX_LENGTH = 120;
 
 // ─── Issue reports ───────────────────────────────────────────────────────────
 // In-app "Report an issue" surface (Microsoft Store policy 11.16: users must be
