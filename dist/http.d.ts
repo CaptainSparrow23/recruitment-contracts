@@ -215,9 +215,6 @@ export type SwitchSessionTemplateResponse = {
 export interface RefillTemplateDocumentResponse {
     job: SessionTemplateFillJobDetail;
 }
-export interface EnhanceSessionNotesResponse {
-    userNotesTidied: TiptapDoc | null;
-}
 export interface SessionArtifactDetail {
     artifactId: string;
     kind: SessionArtifactKind;
@@ -260,7 +257,6 @@ export interface UserProfile {
     sendFollowUpEmails: boolean;
     hideInCallFromScreenShare: boolean;
     onboardingCompletedAt: string | null;
-    firstDocumentDownloadedAt: string | null;
     userContext: string | null;
     userRole: string | null;
     referralSource?: string | null;
@@ -519,7 +515,7 @@ export declare const BILLING_PORTAL_PATH = "/billing/portal";
 export declare const BILLING_DETAILS_PATH = "/billing/details";
 export declare const STRIPE_WEBHOOK_PATH = "/webhooks/stripe";
 export declare const WORKOS_WEBHOOK_PATH = "/webhooks/workos";
-export type SubscriptionTier = "starter" | "personal" | "business" | "enterprise";
+export type SubscriptionTier = "starter" | "personal" | "business";
 export type SubscriptionStatus = "active" | "past_due" | "canceled" | "incomplete" | "incomplete_expired" | "trialing" | "unpaid" | "paused";
 export type BillingInterval = "monthly" | "annual";
 export interface BillingPriceInfo {
@@ -552,7 +548,6 @@ export interface BillingState {
     interval?: BillingInterval;
     organizationId: string | null;
     organizationName: string | null;
-    sessionsStarted: number;
     documentDownloadsRemaining: number | null;
     aiActionsRemaining: number | null;
     aiActionsResetAt: string | null;

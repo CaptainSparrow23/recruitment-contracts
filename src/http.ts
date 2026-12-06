@@ -404,12 +404,6 @@ export interface RefillTemplateDocumentResponse {
   job: SessionTemplateFillJobDetail;
 }
 
-// POST /sessions/:sessionId/notes/enhance — user-triggered whole-doc enhance.
-// Empty request body; the notes source is the server-side stored userNotes.
-export interface EnhanceSessionNotesResponse {
-  userNotesTidied: TiptapDoc | null;
-}
-
 export interface SessionArtifactDetail {
   artifactId: string;
   kind: SessionArtifactKind;
@@ -466,9 +460,6 @@ export interface UserProfile {
   sendFollowUpEmails: boolean;
   hideInCallFromScreenShare: boolean;
   onboardingCompletedAt: string | null;
-  // Stamped once, on the first confirmed filled-template download (every tier,
-  // never cleared). Drives the app's sidebar "Getting started" checklist.
-  firstDocumentDownloadedAt: string | null;
   // What the user told us about themselves in Settings. Both feed the identity
   // block every prompt renders, so the assistant knows who it is helping instead
   // of inferring it from the transcript. Null = not set (the default).
@@ -957,7 +948,7 @@ export const BILLING_DETAILS_PATH = "/billing/details";
 export const STRIPE_WEBHOOK_PATH = "/webhooks/stripe";
 export const WORKOS_WEBHOOK_PATH = "/webhooks/workos";
 
-export type SubscriptionTier = "starter" | "personal" | "business" | "enterprise";
+export type SubscriptionTier = "starter" | "personal" | "business";
 
 export type SubscriptionStatus =
   | "active"
@@ -1017,12 +1008,6 @@ export interface BillingState {
   // plan their org is on, since the user's access tier is the org's tier.
   organizationId: string | null;
   organizationName: string | null;
-  // Lifetime count of sessions started by this user, incremented on
-  // session-start and never decremented. A pure usage metric — NOT currently
-  // gated: an earlier Starter-tier "10 meetings" cap was never wired end to
-  // end, so nothing reads this to block a session. Kept as a monotonic usage
-  // signal (and the template the document-download quota counter follows).
-  sessionsStarted: number;
   // Filled-template downloads the current tier has left this calendar month;
   // null means unlimited (paid tiers). Computed server-side in getBillingState
   // from a per-month counter — the limit value and period logic stay on the
