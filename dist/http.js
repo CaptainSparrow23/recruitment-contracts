@@ -150,6 +150,9 @@ export const WORKSPACE_INVITE_MAX = 50;
 export const CHAT_SESSIONS_MAX_LIMIT = 500;
 // Longest name-box entry FindPersonRequest.name accepts.
 export const PEOPLE_FIND_NAME_MAX_LENGTH = 120;
+// GET /people: everyone saved to the meetings the caller can open (theirs,
+// shared with them, in a shared folder they're on), one entry per LinkedIn page.
+export const PEOPLE_PATH = "/people";
 // ─── Issue reports ───────────────────────────────────────────────────────────
 // In-app "Report an issue" surface (Microsoft Store policy 11.16: users must be
 // able to report inappropriate AI content to the developer). Reports are emailed

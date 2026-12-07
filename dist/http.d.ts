@@ -896,6 +896,26 @@ export interface PeopleCardResponse {
     card: PeopleAnswerPerson;
 }
 export declare const PEOPLE_FIND_NAME_MAX_LENGTH = 120;
+export declare const PEOPLE_PATH = "/people";
+export interface PersonMeeting extends Pick<SessionSummary, "id" | "startedAt" | "endedAt" | "meetingTitle" | "userMeetingTitle" | "counterpartName" | "calendarEvent" | "participants"> {
+    sharedBy: {
+        name: string | null;
+    } | null;
+}
+export interface PeopleListEntry {
+    key: string;
+    name: string;
+    title: string | null;
+    company: string | null;
+    location: string | null;
+    linkedinUrl: string;
+    photoUrl: string | null;
+    email: string | null;
+    meetings: PersonMeeting[];
+}
+export interface PeopleListResponse {
+    people: PeopleListEntry[];
+}
 export declare const ISSUE_REPORTS_PATH = "/issue-reports";
 export declare const ISSUE_REPORT_DETAILS_MAX_LENGTH = 4000;
 export declare const ISSUE_REPORT_MESSAGE_MAX_LENGTH = 20000;

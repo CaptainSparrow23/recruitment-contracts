@@ -1583,6 +1583,48 @@ export interface PeopleCardResponse {
 // Longest name-box entry FindPersonRequest.name accepts.
 export const PEOPLE_FIND_NAME_MAX_LENGTH = 120;
 
+// GET /people: everyone saved to the meetings the caller can open (theirs,
+// shared with them, in a shared folder they're on), one entry per LinkedIn page.
+export const PEOPLE_PATH = "/people";
+
+// One meeting a saved person was on, with what its row on the People page draws.
+export interface PersonMeeting
+  extends Pick<
+    SessionSummary,
+    | "id"
+    | "startedAt"
+    | "endedAt"
+    | "meetingTitle"
+    | "userMeetingTitle"
+    | "counterpartName"
+    | "calendarEvent"
+    | "participants"
+  > {
+  // Someone else's meeting the caller can open: whose it is. Null: the caller's own.
+  sharedBy: { name: string | null } | null;
+}
+
+// One person, however many meetings they were saved to. Their details come
+// from the latest save; their email is the latest one found.
+export interface PeopleListEntry {
+  // Their LinkedIn link written one way, so two spellings of it are one person.
+  key: string;
+  name: string;
+  title: string | null;
+  company: string | null;
+  location: string | null;
+  linkedinUrl: string;
+  photoUrl: string | null;
+  email: string | null;
+  // Newest first.
+  meetings: PersonMeeting[];
+}
+
+// Ordered by the last time each was met, newest first.
+export interface PeopleListResponse {
+  people: PeopleListEntry[];
+}
+
 // ─── Issue reports ───────────────────────────────────────────────────────────
 // In-app "Report an issue" surface (Microsoft Store policy 11.16: users must be
 // able to report inappropriate AI content to the developer). Reports are emailed
