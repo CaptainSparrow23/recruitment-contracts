@@ -866,6 +866,7 @@ export interface SavedPerson {
     photoUrl: string | null;
     callLabel: string | null;
     source: SavedPersonSource;
+    email: string | null;
     createdAt: string;
 }
 export interface SavePersonRequest {

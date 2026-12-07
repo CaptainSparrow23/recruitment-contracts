@@ -1534,6 +1534,9 @@ export interface SavedPerson {
   // list. Null when it matched no name on the call.
   callLabel: string | null;
   source: SavedPersonSource;
+  // Their work email: the invite's, or one found from their LinkedIn link and
+  // checked as deliverable. Null until one is found, or when none is.
+  email: string | null;
   createdAt: string;
 }
 
