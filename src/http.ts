@@ -1599,6 +1599,7 @@ export interface PersonMeeting
     | "counterpartName"
     | "calendarEvent"
     | "participants"
+    | "folderIds"
   > {
   // Someone else's meeting the caller can open: whose it is. Null: the caller's own.
   sharedBy: { name: string | null } | null;

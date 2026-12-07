@@ -897,7 +897,7 @@ export interface PeopleCardResponse {
 }
 export declare const PEOPLE_FIND_NAME_MAX_LENGTH = 120;
 export declare const PEOPLE_PATH = "/people";
-export interface PersonMeeting extends Pick<SessionSummary, "id" | "startedAt" | "endedAt" | "meetingTitle" | "userMeetingTitle" | "counterpartName" | "calendarEvent" | "participants"> {
+export interface PersonMeeting extends Pick<SessionSummary, "id" | "startedAt" | "endedAt" | "meetingTitle" | "userMeetingTitle" | "counterpartName" | "calendarEvent" | "participants" | "folderIds"> {
     sharedBy: {
         name: string | null;
     } | null;
