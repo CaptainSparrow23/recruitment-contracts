@@ -1,6 +1,6 @@
 # @recruitment/contracts
 
-The shared protocol package — the single source of truth for the HTTP and WebSocket message shapes (plus the runtime validators) used by both [`@recruitment/backend`](../Recruitment_Backend/README.md) and the [`sorinai`](../Recruitment_Copilot/README.md) desktop app.
+The shared protocol package — the single source of truth for the HTTP and WebSocket message shapes (plus the runtime validators) used by both [`@recruitment/backend`](../sorinai-backend/README.md) and the [`sorinai`](../sorinai-frontend/README.md) desktop app.
 
 ## Why it exists
 

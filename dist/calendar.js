@@ -1,6 +1,6 @@
 // Shared decorative tint palette: the colour a user picks for a manual event
 // (the coloured bar in the agenda) AND the auto-assigned meeting-avatar tints
-// (Recruitment_Copilot avatarColor.ts hashes into this same list). One source of
+// (sorinai-frontend avatarColor.ts hashes into this same list). One source of
 // truth so events and avatars stay visually consistent. Saturated enough to read
 // as the thin agenda bar; ordered by hue. Provider events have no stored colour
 // and fall back to a hashed tint from this list.
