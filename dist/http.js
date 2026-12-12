@@ -145,6 +145,22 @@ export const BILLING_DETAILS_PATH = "/billing/details";
 export const STRIPE_WEBHOOK_PATH = "/webhooks/stripe";
 export const WORKOS_WEBHOOK_PATH = "/webhooks/workos";
 export const WORKSPACE_INVITE_MAX = 50;
+// ─── The admin panel (admin.sorinai.com) ───
+// For the admins of the workspace in the token. Every route answers 403
+// "admin_required" to anyone else.
+export const ORG_ADMIN_PATH = "/org/admin";
+export const ORG_ACTIVITY_PATH = "/org/activity";
+// DELETE /org/invitations/:id revokes an invitation; POST
+// /org/invitations/:id/resend sends it again. Both answer { ok: true }, or 404
+// "not_found" for an invitation that isn't this workspace's and waiting.
+export const ORG_INVITATIONS_PATH = "/org/invitations";
+// DELETE /org/members/:actorId takes someone out of the workspace ({ ok: true }).
+// The caller can't remove themself (409 "cannot_remove_self"), nor the last
+// admin (409 "last_admin").
+export const ORG_MEMBERS_PATH = "/org/members";
+export const MY_WORKSPACES_PATH = "/me/workspaces";
+// The longest period GET /org/activity answers for, in days.
+export const ORG_ACTIVITY_MAX_DAYS = 92;
 // Upper bound on how many sessions the list endpoint returns in one response
 // (and its default when no `limit` is given). Caps the "fetch all" payload.
 export const CHAT_SESSIONS_MAX_LIMIT = 500;

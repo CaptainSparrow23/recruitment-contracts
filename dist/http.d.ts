@@ -690,6 +690,70 @@ export interface InviteToOrganizationRequest {
 export interface InviteToOrganizationResponse {
     invitesFailed: string[];
 }
+export declare const ORG_ADMIN_PATH = "/org/admin";
+export declare const ORG_ACTIVITY_PATH = "/org/activity";
+export declare const ORG_INVITATIONS_PATH = "/org/invitations";
+export declare const ORG_MEMBERS_PATH = "/org/members";
+export declare const MY_WORKSPACES_PATH = "/me/workspaces";
+export declare const ORG_ACTIVITY_MAX_DAYS = 92;
+export type BusinessAccess = "business" | "trial" | null;
+export interface OrgAdminResponse {
+    workspace: {
+        id: string;
+        name: string;
+    };
+    access: BusinessAccess;
+    trialEndsAt: string | null;
+}
+export interface ActivityTotals {
+    calls: number;
+    talkSeconds: number;
+    writeUps: number;
+    activeCallers: number;
+}
+export interface ActivityMember {
+    actorId: string;
+    name: string | null;
+    email: string | null;
+    pictureUrl: string | null;
+    isAdmin: boolean;
+    calls: number;
+    talkSeconds: number;
+    writeUps: number;
+    lastCallAt: string | null;
+}
+export interface PendingInvitation {
+    id: string;
+    email: string;
+    invitedAt: string;
+    expiresAt: string;
+}
+export interface ActivityDay {
+    date: string;
+    calls: number;
+}
+export interface TemplateActivity {
+    templateId: string;
+    calls: number;
+}
+export interface OrgActivityResponse {
+    totals: ActivityTotals;
+    previousTotals: ActivityTotals;
+    members: ActivityMember[];
+    formerMembers: Omit<ActivityTotals, "activeCallers"> | null;
+    invites: PendingInvitation[];
+    daily: ActivityDay[];
+    templates: TemplateActivity[];
+}
+export interface MyWorkspace {
+    id: string;
+    name: string;
+    isAdmin: boolean;
+}
+export interface MyWorkspacesResponse {
+    workspaces: MyWorkspace[];
+}
+export type BillingReturnTo = "admin";
 export interface SearchSnippetHighlight {
     start: number;
     end: number;

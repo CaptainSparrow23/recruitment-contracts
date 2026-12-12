@@ -1213,6 +1213,109 @@ export interface InviteToOrganizationResponse {
   invitesFailed: string[];
 }
 
+// ─── The admin panel (admin.sorinai.com) ───
+// For the admins of the workspace in the token. Every route answers 403
+// "admin_required" to anyone else.
+export const ORG_ADMIN_PATH = "/org/admin";
+export const ORG_ACTIVITY_PATH = "/org/activity";
+// DELETE /org/invitations/:id revokes an invitation; POST
+// /org/invitations/:id/resend sends it again. Both answer { ok: true }, or 404
+// "not_found" for an invitation that isn't this workspace's and waiting.
+export const ORG_INVITATIONS_PATH = "/org/invitations";
+// DELETE /org/members/:actorId takes someone out of the workspace ({ ok: true }).
+// The caller can't remove themself (409 "cannot_remove_self"), nor the last
+// admin (409 "last_admin").
+export const ORG_MEMBERS_PATH = "/org/members";
+export const MY_WORKSPACES_PATH = "/me/workspaces";
+// The longest period GET /org/activity answers for, in days.
+export const ORG_ACTIVITY_MAX_DAYS = 92;
+
+// The workspace's Business plan: bought, on the free 30-day trial, or neither.
+export type BusinessAccess = "business" | "trial" | null;
+
+// GET /org/admin. Answers without Business too, so the panel can offer it.
+export interface OrgAdminResponse {
+  workspace: { id: string; name: string };
+  access: BusinessAccess;
+  // When the free trial ends, while access is "trial"; otherwise null.
+  trialEndsAt: string | null;
+}
+
+// Calls in a period. A call is a recording, not a note typed without one.
+export interface ActivityTotals {
+  calls: number;
+  // The calls' combined length.
+  talkSeconds: number;
+  // Calls whose template answers were filled.
+  writeUps: number;
+  // People who made at least one call.
+  activeCallers: number;
+}
+
+export interface ActivityMember {
+  actorId: string;
+  name: string | null;
+  email: string | null;
+  pictureUrl: string | null;
+  isAdmin: boolean;
+  calls: number;
+  talkSeconds: number;
+  writeUps: number;
+  // When their latest call in the period started; null with none.
+  lastCallAt: string | null;
+}
+
+export interface PendingInvitation {
+  id: string;
+  email: string;
+  invitedAt: string;
+  expiresAt: string;
+}
+
+export interface ActivityDay {
+  // YYYY-MM-DD in the time zone asked for.
+  date: string;
+  calls: number;
+}
+
+export interface TemplateActivity {
+  templateId: string;
+  calls: number;
+}
+
+// GET /org/activity?from&to&compareFrom&compareTo&tz, all times ISO, tz an
+// IANA zone such as "Europe/London". 403 "business_required" without Business
+// or its trial; 400 "invalid_request" for a bad or too long period.
+export interface OrgActivityResponse {
+  totals: ActivityTotals;
+  previousTotals: ActivityTotals;
+  // Everyone in the workspace now, the caller included, with zeros when they
+  // made no calls.
+  members: ActivityMember[];
+  // Calls by people no longer in the workspace; null when there were none.
+  formerMembers: Omit<ActivityTotals, "activeCallers"> | null;
+  invites: PendingInvitation[];
+  // Every day in the period, days without calls included.
+  daily: ActivityDay[];
+  templates: TemplateActivity[];
+}
+
+export interface MyWorkspace {
+  id: string;
+  name: string;
+  isAdmin: boolean;
+}
+
+// GET /me/workspaces: the workspaces the signed-in person is in.
+export interface MyWorkspacesResponse {
+  workspaces: MyWorkspace[];
+}
+
+// Where Stripe sends the browser back after POST /billing/checkout or POST
+// /billing/portal, given as `returnTo` in either body. Left out: the desktop
+// app's pages on sorinai.com. "admin": the admin panel's Billing page.
+export type BillingReturnTo = "admin";
+
 export interface SearchSnippetHighlight {
   start: number;
   end: number;
