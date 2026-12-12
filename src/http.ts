@@ -1246,9 +1246,9 @@ export interface ActivityTotals {
   calls: number;
   // The calls' combined length.
   talkSeconds: number;
-  // Calls whose template answers were filled.
+  // Finished calls whose template caught at least one answer.
   writeUps: number;
-  // People who made at least one call.
+  // People in the workspace now who made at least one call.
   activeCallers: number;
 }
 
@@ -1261,7 +1261,7 @@ export interface ActivityMember {
   calls: number;
   talkSeconds: number;
   writeUps: number;
-  // When their latest call in the period started; null with none.
+  // When their latest call started, in any period; null if they've made none.
   lastCallAt: string | null;
 }
 
@@ -1295,6 +1295,21 @@ export interface OrgActivityResponse {
   // Calls by people no longer in the workspace; null when there were none.
   formerMembers: Omit<ActivityTotals, "activeCallers"> | null;
   invites: PendingInvitation[];
+  // Every day in the period, days without calls included.
+  daily: ActivityDay[];
+  templates: TemplateActivity[];
+}
+
+// GET /org/activity/members/:actorId?from&to&compareFrom&compareTo&tz: one
+// person's calls, for the panel's person view. The same period rules and 403
+// "business_required" as GET /org/activity; 404 "not_found" for someone who
+// isn't in the workspace now.
+export const ORG_ACTIVITY_MEMBERS_PATH = "/org/activity/members";
+
+export interface OrgMemberActivityResponse {
+  // Who they are, with this period's calls.
+  member: ActivityMember;
+  previousTotals: Omit<ActivityTotals, "activeCallers">;
   // Every day in the period, days without calls included.
   daily: ActivityDay[];
   templates: TemplateActivity[];

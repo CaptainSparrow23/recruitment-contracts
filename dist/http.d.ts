@@ -745,6 +745,13 @@ export interface OrgActivityResponse {
     daily: ActivityDay[];
     templates: TemplateActivity[];
 }
+export declare const ORG_ACTIVITY_MEMBERS_PATH = "/org/activity/members";
+export interface OrgMemberActivityResponse {
+    member: ActivityMember;
+    previousTotals: Omit<ActivityTotals, "activeCallers">;
+    daily: ActivityDay[];
+    templates: TemplateActivity[];
+}
 export interface MyWorkspace {
     id: string;
     name: string;

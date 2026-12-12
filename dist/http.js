@@ -161,6 +161,11 @@ export const ORG_MEMBERS_PATH = "/org/members";
 export const MY_WORKSPACES_PATH = "/me/workspaces";
 // The longest period GET /org/activity answers for, in days.
 export const ORG_ACTIVITY_MAX_DAYS = 92;
+// GET /org/activity/members/:actorId?from&to&compareFrom&compareTo&tz: one
+// person's calls, for the panel's person view. The same period rules and 403
+// "business_required" as GET /org/activity; 404 "not_found" for someone who
+// isn't in the workspace now.
+export const ORG_ACTIVITY_MEMBERS_PATH = "/org/activity/members";
 // Upper bound on how many sessions the list endpoint returns in one response
 // (and its default when no `limit` is given). Caps the "fetch all" payload.
 export const CHAT_SESSIONS_MAX_LIMIT = 500;
